@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>GUIG</title>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,100..900;1,100..900&family=Prata&display=swap");
+
+      :root {
+        /* COLORS */
+        /* Light */
+        --color-light-100: #fafafa;
+        --color-light-200: #ebebeb;
+        --color-light-300: #dbdbdb;
+        /* Dark */
+        --color-dark-100: #262626;
+        --color-dark-200: #1a1a1a;
+        --color-dark-300: #0d0d0d;
+        /* Lilac */
+        --color-lilac-50: #f7d4f7;
+        --color-lilac-100: #f4bef4;
+        --color-lilac-200: #f0a8f0;
+        --color-lilac-300: #e87de8;
+        --color-lilac-400: #e052e0;
+        --color-lilac-500: #d926d9;
+        --color-lilac-600: #ad1fad;
+        --color-lilac-700: #821782;
+        --color-lilac-800: #570f57;
+        --color-lilac-900: #410b41;
+        --color-lilac-950: #2b082b;
+
+        /* FONTS */
+        --font-title: "Libre Franklin", sans-serif;
+        --font-content: "Prata", serif;
+
+        /* SHADOWS */
+        --shadow-sm: 2px 2px 4px rgb(38 38 38 / 8%);
+        --shadow-md: 4px 4px 6px rgb(38 38 38 / 8%);
+        --shadow-lg: 8px 8px 8px rgb(38 38 38 / 8%);
+
+        /* CORNERS */
+        --corner-none: 0;
+        --corner-sm: 4px;
+        --corner-md: 6px;
+        --corner-lg: 8px;
+        --corner-xl: 10px;
+
+        /* SPACES */
+        --space-none: 0;
+        --space-sm: 4px;
+        --space-md: 10px;
+        --space-lg: 16px;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+
+        font-family: var(--font-title);
+        font-weight: 400;
+        font-style: normal;
+        color: var(--color-dark-300);
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6 {
+        font-family: var(--font-content);
+      }
+
+      h1,
+      .h-1 {
+        font-size: 2rem;
+      }
+      h2,
+      .h-2 {
+        font-size: 1.5rem;
+      }
+      h3,
+      .h-3 {
+        font-size: 1.25rem + 0.25vw;
+      }
+
+      p,
+      li,
+      .p-1,
+      .p-2 {
+        font-family: var(--font-title);
+        font-size: calc(0.875rem + 0.125vw);
+      }
+
+      body {
+        margin: var(--space-lg);
+        background-color: var(--color-lilac-50);
+      }
+
+      .container {
+        width: 100%;
+        margin: 0 auto;
+        padding: var(--space-md);
+        box-shadow: var(--shadow-md);
+        border-radius: var(--corner-lg);
+      }
+
+      main {
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+        background-color: var(--color-light-100);
+      }
+
+      button {
+        background-color: var(--color-lilac-300);
+        color: var(--color-light-100);
+        border: solid 1px var(--color-lilac-200);
+        border-radius: var(--corner-sm);
+        padding: var(--space-sm) var(--space-md);
+        box-shadow: var(--shadow-sm);
+        cursor: pointer;
+      }
+
+      .colors-container {
+        display: grid;
+        grid-template-columns: repeat(11, minmax(40px, 1fr));
+        gap: var(--space-none);
+        border-radius: var(--corner-sm);
+        overflow: hidden;
+      }
+      .colors-container > .color {
+        height: 40px;
+        width: 100%;
+      }
+
+      #palette {
+        background-color: var(--color-light-200);
+        display: grid;
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+        gap: var(--space-none);
+        border-radius: var(--corner-sm);
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+
+      #palette > .colors-container {
+        grid-template-columns: 1fr;
+        box-shadow: var(--shadow-sm);
+      }
+      #palette > .colors-container:hover {
+        box-shadow: var(--shadow-lg);
+      }
+      #palette > .colors-container > .color {
+        height: 10px;
+        width: 100%;
+      }
+
+      input[type="color"] {
+        width: 100%;
+        height: 40px;
+        border: none;
+        border-radius: var(--corner-sm);
+        cursor: pointer;
+      }
+      input[type="color"]::-webkit-color-swatch-wrapper {
+        padding: 0;
+        border: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <h1>GevaUI {Color} Generator</h1>
+      <h2>Preferences</h2>
+
+      <label for="i_color" class="h-3">Base color</label>
+      <input type="color" id="i_color" value="#d926d9" />
+
+      <button id="addPalette">Add palette</button>
+
+      <div id="o_colors" class="colors-container"></div>
+      <div id="palette"></div>
+    </main>
+
+    <script>
+      let cooldown = null;
+
+      document.getElementById("addPalette").addEventListener("click", () => {
+        const colors = generate();
+        const palette = document.getElementById("palette");
+        const container = document.createElement("div");
+
+        colors.forEach((color) => {
+          container.classList.add("colors-container");
+          const div = document.createElement("div");
+          div.classList.add("color");
+          div.style.backgroundColor = `hsl(${color[0]}, ${color[1]}%, ${color[2]}%)`;
+          container.appendChild(div);
+        });
+
+        palette.appendChild(container);
+      });
+
+      const input = document.getElementById("i_color");
+      input.addEventListener("input", debounce(generate, 1000));
+      function debounce(func, wait) {
+        let timeout;
+        return function (...args) {
+          const context = this;
+          const later = function () {
+            timeout = null;
+            func.apply(context, args);
+          };
+          clearTimeout(timeout);
+          timeout = setTimeout(later, wait);
+        };
+      }
+
+      function generate() {
+        const inputColor = input.value;
+        const output = document.getElementById("o_colors");
+        output.innerHTML = "";
+
+        const baseColor = hexToHSL(inputColor);
+
+        const colors = [
+          [baseColor.h, baseColor.s, 10],
+          [baseColor.h, baseColor.s, 15],
+          [baseColor.h, baseColor.s, 20],
+          [baseColor.h, baseColor.s, 30],
+          [baseColor.h, baseColor.s, 40],
+          [baseColor.h, baseColor.s, 50],
+          [baseColor.h, baseColor.s, 60],
+          [baseColor.h, baseColor.s, 70],
+          [baseColor.h, baseColor.s, 80],
+          [baseColor.h, baseColor.s, 85],
+          [baseColor.h, baseColor.s, 90],
+        ];
+
+        for (const color of colors) {
+          output.innerHTML += `<div class="color" style="background-color: hsl(${`${color[0]}, ${color[1]}%, ${color[2]}%`})"></div>`;
+        }
+
+        return colors;
+      }
+
+      function hexToHSL(hex) {
+        let r = 0,
+          g = 0,
+          b = 0;
+        if (hex.length == 4) {
+          r = parseInt(hex[1] + hex[1], 16);
+          g = parseInt(hex[2] + hex[2], 16);
+          b = parseInt(hex[3] + hex[3], 16);
+        } else if (hex.length == 7) {
+          r = parseInt(hex[1] + hex[2], 16);
+          g = parseInt(hex[3] + hex[4], 16);
+          b = parseInt(hex[5] + hex[6], 16);
+        }
+        r /= 255;
+        g /= 255;
+        b /= 255;
+        const max = Math.max(r, g, b),
+          min = Math.min(r, g, b);
+        let h,
+          s,
+          l = (max + min) / 2;
+        if (max == min) {
+          h = s = 0;
+        } else {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch (max) {
+            case r:
+              h = (g - b) / d + (g < b ? 6 : 0);
+              break;
+            case g:
+              h = (b - r) / d + 2;
+              break;
+            case b:
+              h = (r - g) / d + 4;
+              break;
+          }
+          h /= 6;
+        }
+        return {
+          h: Math.round(h * 360),
+          s: Math.round(s * 100),
+          l: Math.round(l * 100),
+        };
+      }
+    </script>
+  </body>
+</html>
